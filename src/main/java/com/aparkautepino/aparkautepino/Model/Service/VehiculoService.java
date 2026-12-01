@@ -86,7 +86,7 @@ public class VehiculoService {
         System.out.println("Encontré el propietario");
         Persona propietario = personaService
                 .buscarpersonaPorNumeroDocumento(vehiculo.getPropietario().getNumeroDocumento())
-                .orElseThrow(() -> new RuntimeException("No se encontró el propietario"));
+                .orElseThrow(() -> new NoSuchElementException("No se encontró el propietario"));
 
         vehiculo.setPropietario(propietario);
         vehiculoRepository.save(vehiculo);
