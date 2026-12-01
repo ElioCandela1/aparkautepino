@@ -7,10 +7,9 @@ import com.aparkautepino.aparkautepino.Model.Service.ReportePdfService;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.NoSuchElementException;
 
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.web.PageableDefault;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.format.annotation.DateTimeFormat.ISO;
 import org.springframework.http.HttpHeaders;
@@ -19,7 +18,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
@@ -59,9 +57,19 @@ public class MovimientosController {
             @RequestParam(defaultValue = "0") int pagina,
             Model model) {
 
-        Page<Movimiento> page = movimientoService.buscar(desde, hasta, placa, dni, pagina);
+        try {
+            Page<Movimiento> page = movimientoService.buscar(desde, hasta, placa, dni, pagina);
 
-        model.addAttribute("movimientos", page);
+            model.addAttribute("movimientos", page);
+        } catch (NoSuchElementException e) {
+            model.addAttribute("tipoModal", "notificacion");
+            model.addAttribute("mensaje", e);
+        } catch (Exception e) {
+            model.addAttribute("tipoModal", "notificacion");
+            model.addAttribute("mensaje", "Error al filtrar");
+            System.out.println(e);
+        }
+
         model.addAttribute("desde", desde);
         model.addAttribute("hasta", hasta);
         model.addAttribute("placa", placa);
@@ -79,14 +87,7 @@ public class MovimientosController {
             Model model)
             throws IOException {
 
-                System.out.println("Filtros: " + desde + hasta + placa + dni);
         List<Movimiento> movimientos = movimientoService.buscar(desde, hasta, placa, dni);
-
-        System.out.println("Voy a listar los movimientos");
-        for (Movimiento movimiento : movimientos) {
-            System.out.println("Lista de movimientos: ");
-            System.out.println(movimiento.getVehiculo().getPlaca());
-        }
 
         // 2. Generar el PDF
         byte[] pdfBytes = reportePdfService.generarReporteIngresos(movimientos);

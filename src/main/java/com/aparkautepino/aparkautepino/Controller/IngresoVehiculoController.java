@@ -68,9 +68,10 @@ public class IngresoVehiculoController {
 
         // ObjectMapper mapper = new ObjectMapper();
         // System.out.println(mapper.writerWithDefaultPrettyPrinter().writeValueAsString(movimiento));
-        Integer idVehiculo = movimiento.getVehiculo().getId();
-        Integer idEspacio = movimiento.getEspacio().getId();
+
         try {
+            Integer idVehiculo = movimiento.getVehiculo().getId();
+            Integer idEspacio = movimiento.getEspacio().getId();
 
             movimientoService.ingresarVehiculo(idVehiculo, idEspacio);
         } catch (NoSuchElementException e) {
@@ -108,16 +109,31 @@ public class IngresoVehiculoController {
     public String buscarVehiculos(@RequestParam(name = "criterio", required = false) String criterio,
             Model model) {
 
-        List<Vehiculo> vehiculos = busquedaService.buscar(criterio);
-        List<Espacio> espacios = asignarEspacioService.listarEspaciosDisponibles(CategoriaEspacio.GRANDE,
-                EstadoEspacio.DISPONIBLE);
+        try {
 
-        model.addAttribute("listaVehiculos", vehiculos);
-        model.addAttribute("espacios", espacios);
+            List<Vehiculo> vehiculos = busquedaService.buscar(criterio);
+            List<Espacio> espacios = asignarEspacioService.listarEspaciosDisponibles(CategoriaEspacio.GRANDE,
+                    EstadoEspacio.DISPONIBLE);
 
-        model.addAttribute("fechaActual", LocalDateTime.now()
-                .format(DateTimeFormatter.ofPattern("dd-MM-yyyy' 'HH:mm")));
+            model.addAttribute("listaVehiculos", vehiculos);
+            model.addAttribute("espacios", espacios);
 
-        return "ingreso-vehiculo";
+            model.addAttribute("fechaActual", LocalDateTime.now()
+                    .format(DateTimeFormatter.ofPattern("dd-MM-yyyy' 'HH:mm")));
+
+            return "ingreso-vehiculo";
+
+        } catch (NoSuchElementException e) {
+            model.addAttribute("tipoModal", "notificacion");
+            model.addAttribute("mensaje", e.getMessage());
+            return "ingreso-vehiculo";
+        } catch (Exception e) {
+
+            System.out.println(e);
+            model.addAttribute("tipoModal", "notificacion");
+            model.addAttribute("mensaje", "Error al buscar vehiculo");
+            return "ingreso-vehiculo";
+        }
+
     }
 }

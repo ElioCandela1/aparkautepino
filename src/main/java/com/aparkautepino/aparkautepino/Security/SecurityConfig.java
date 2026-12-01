@@ -43,11 +43,11 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/login", "/css/**", "/js/**", "/images/**", "/**/*.css", "/**/*.js",
                                 "/**/*.png", "/**/*.jpg", "/reset-password", "/reset-password-error",
-                                "/solicitudes-usuarios", "/listar-solicitudes")
+                                "/solicitudes-usuarios")
                         .permitAll()
-                        .requestMatchers("/inicio, /espacios").hasAnyRole("ADMIN", "SEGURIDAD")
+                        .requestMatchers("/inicio", "/espacios", "ingreso-vehiculo", "salida-vehiculo").hasAnyRole("ADMIN", "SEGURIDAD")
                         .requestMatchers("/gestion-usuarios, /historial", "/crearUsuario", "/gestion-vehiculos",
-                                "/crear-vehiculos")
+                                "/crear-vehiculos", "/listar-solicitudes", "/crear-abonado", "/crear-usuario", "/crear-vehiculos" )
                         .hasAnyRole("ADMIN")
                         .requestMatchers("/").hasAnyRole("ADMIN", "SEGURIDAD")
                         .anyRequest().authenticated())

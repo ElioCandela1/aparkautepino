@@ -2,7 +2,6 @@ package com.aparkautepino.aparkautepino.Controller;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.List;
 import java.util.NoSuchElementException;
 
 import org.springframework.stereotype.Controller;
@@ -62,15 +61,18 @@ public class SalidaVehiculoController {
             return "redirect:/ingresos/manual";
         }
 
-        ObjectMapper mapper = new ObjectMapper();
-        System.out.println(mapper.writerWithDefaultPrettyPrinter().writeValueAsString(movimiento));
+        // ObjectMapper mapper = new ObjectMapper();
+        // System.out.println(mapper.writerWithDefaultPrettyPrinter().writeValueAsString(movimiento));
 
         try {
             movimientoService.registarSalidaVehiculo(movimiento.getId());
+        } catch (NoSuchElementException e) {
+            redirectAttributes.addFlashAttribute("tipoModal", "notificacion");
+            redirectAttributes.addFlashAttribute("mensaje", e.getMessage());
         } catch (Exception e) {
             System.out.println(e);
             redirectAttributes.addFlashAttribute("tipoModal", "notificacion");
-            redirectAttributes.addFlashAttribute("mensaje", e.getMessage());
+            redirectAttributes.addFlashAttribute("mensaje", "Error al registrar salida");
         }
 
         return "redirect:/salida-vehiculo";
@@ -96,7 +98,6 @@ public class SalidaVehiculoController {
             @ModelAttribute("movimiento") Movimiento movimiento,
             Model model) {
 
-        
         try {
             Movimiento encontrado = busquedaService.buscarMovimientoActivo(criterio);
 
@@ -109,14 +110,14 @@ public class SalidaVehiculoController {
             model.addAttribute("fechaActual", LocalDateTime.now()
                     .format(DateTimeFormatter.ofPattern("dd-MM-yyyy' 'HH:mm")));
         } catch (NoSuchElementException e) {
-            
+
             model.addAttribute("tipoModal", "notificacion");
             model.addAttribute("mensaje", e.getMessage());
 
         } catch (Exception e) {
-            
+            System.out.println(e);
             model.addAttribute("tipoModal", "notificacion");
-            model.addAttribute("mensaje", e.getMessage());
+            model.addAttribute("mensaje", "Error al buscar movimiento");
         }
 
         return "salida-vehiculo";

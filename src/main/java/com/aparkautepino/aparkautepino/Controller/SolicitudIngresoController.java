@@ -17,7 +17,6 @@ import com.aparkautepino.aparkautepino.Model.Entity.SolicitudAbonado;
 import com.aparkautepino.aparkautepino.Model.Service.AbonadoService;
 import com.aparkautepino.aparkautepino.Model.Service.SolicitudAbonadoService;
 
-import jakarta.transaction.Transactional;
 @Controller
 public class SolicitudIngresoController {
 
@@ -60,7 +59,8 @@ public class SolicitudIngresoController {
             redirectAttributes.addFlashAttribute("abrirModal", "solicitudes");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("tipoModal", "notificacion");
-            redirectAttributes.addFlashAttribute("mensaje", e.getMessage());
+            redirectAttributes.addFlashAttribute("mensaje", "Error inesperado");
+            System.out.println(e.getMessage());
         }
         return "redirect:/solicitudes-usuarios";
     }

@@ -14,14 +14,11 @@ import org.springframework.stereotype.Service;
 
 import com.aparkautepino.aparkautepino.Model.Dto.UsuarioFormDto;
 import com.aparkautepino.aparkautepino.Model.Entity.Persona;
-import com.aparkautepino.aparkautepino.Model.Entity.TipoDocumento;
 import com.aparkautepino.aparkautepino.Model.Entity.UsuarioSistema;
 import com.aparkautepino.aparkautepino.Model.Repository.PersonaRepository;
-import com.aparkautepino.aparkautepino.Model.Repository.TipoDocumentoRepository;
 import com.aparkautepino.aparkautepino.Model.Repository.UsuarioSistemaRepository;
 
 import jakarta.transaction.Transactional;
-import jakarta.validation.Valid;
 
 @Service
 public class UsuarioSistemaService {
@@ -61,8 +58,15 @@ public class UsuarioSistemaService {
 
     @Transactional
     public void registrarIntentoFallido(String username) {
-        UsuarioSistema usuario = usuarioRepository.findByUsername(username)
-                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+        Optional<UsuarioSistema> usuarioOpt = usuarioRepository.findByUsername(username);
+
+        // Si no existe, no hacemos nada. No es un error de negocio.
+        if (usuarioOpt.isEmpty()) {
+            System.out.println("Intento fallido para usuario inexistente: {} " + username);
+            return;
+        }
+
+        UsuarioSistema usuario = usuarioOpt.get();
 
         if (usuario.getBloqueado()) {
             return; // Ya está bloqueado
@@ -77,6 +81,7 @@ public class UsuarioSistemaService {
             usuario.setTokenRecuperacion(token);
             usuario.setFechaExpiracionToken(LocalDateTime.now().plusHours(1)); // 1 hora de validez
             emailService.enviarCorreoDesbloqueo(usuario.getPersona().getCorreo(), token);
+            
         }
 
         usuarioRepository.save(usuario);
@@ -132,7 +137,7 @@ public class UsuarioSistemaService {
                 .orElseThrow(() -> new NoSuchElementException("No se encontró el usuario"));
     }
 
-    public Optional<UsuarioSistema> buscarUsuario(Persona persona){
+    public Optional<UsuarioSistema> buscarUsuario(Persona persona) {
         return usuarioRepository.findByPersona(persona);
     }
 
@@ -177,6 +182,5 @@ public class UsuarioSistemaService {
         return dto;
 
     }
-
 
 }

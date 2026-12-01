@@ -16,10 +16,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.aparkautepino.aparkautepino.Model.Dto.UsuarioFormDto;
-import com.aparkautepino.aparkautepino.Model.Entity.Abonado;
 import com.aparkautepino.aparkautepino.Model.Entity.UsuarioSistema;
 import com.aparkautepino.aparkautepino.Model.Repository.TipoDocumentoRepository;
-import com.aparkautepino.aparkautepino.Model.Repository.UsuarioSistemaRepository;
 import com.aparkautepino.aparkautepino.Model.Service.BusquedaService;
 import com.aparkautepino.aparkautepino.Model.Service.UsuarioSistemaService;
 
@@ -51,8 +49,10 @@ public class UsuarioController {
     // Mostrar ventana login
     @GetMapping("/login")
     public String login() {
+         
         return "login";
     }
+    
 
     @GetMapping("/crearUsuario")
     public String mostrarCrearUsuario(Model model) {
@@ -152,34 +152,38 @@ public class UsuarioController {
     }
 
     @GetMapping("/filtrar-usuarios")
-public String filtrar(
-        @RequestParam(required = false) String documentoIdentidad,
-        @RequestParam(defaultValue = "0") int pagina,
-        Model model) {
+    public String filtrar(
+            @RequestParam(required = false) String documentoIdentidad,
+            @RequestParam(defaultValue = "0") int pagina,
+            Model model) {
 
-    Page<UsuarioSistema> usuarios;
+        try {
+            Page<UsuarioSistema> usuarios;
 
-    if (documentoIdentidad == null || documentoIdentidad.isBlank()) {
-        // Sin DNI: página vacía, pero con la estructura de Page intacta
-        System.out.println("Mostrando pagina vacia");
-        usuarios = Page.empty(PageRequest.of(pagina, 10));
-    } else {
-        UsuarioSistema usuarioimpreso = busquedaService.bucarUsuarioporDocumentoIdentidad(documentoIdentidad).orElse(null);
-        System.out.println("Usuario conseguido: " + usuarioimpreso);
-        
-        usuarios = busquedaService.bucarUsuarioporDocumentoIdentidad(documentoIdentidad)
-                .map(u -> (Page<UsuarioSistema>) new PageImpl<>(List.of(u)))
-                .orElseGet(() -> {
-                    model.addAttribute("tipoModal", "notificacion");
-                    model.addAttribute("mensaje", "No se encontró usuario con DNI " + documentoIdentidad);
-                    return Page.empty();
-                });
+            if (documentoIdentidad == null || documentoIdentidad.isBlank()) {
+                // Sin DNI: página vacía, pero con la estructura de Page intacta
+                usuarios = Page.empty(PageRequest.of(pagina, 10));
+            } else {
+
+                usuarios = busquedaService.bucarUsuarioporDocumentoIdentidad(documentoIdentidad)
+                        .map(u -> (Page<UsuarioSistema>) new PageImpl<>(List.of(u)))
+                        .orElseGet(() -> {
+                            model.addAttribute("tipoModal", "notificacion");
+                            model.addAttribute("mensaje", "No se encontró usuario con DNI " + documentoIdentidad);
+                            return Page.empty();
+                        });
+            }
+
+            model.addAttribute("documentoIdentidad", documentoIdentidad);
+            model.addAttribute("usuarios", usuarios); // ← ahora es un Page
+
+        } catch (Exception e) {
+            model.addAttribute("tipoModal", "notificacion");
+            model.addAttribute("mensaje", "Error al filtrar");
+            System.out.println(e.getMessage());
+        }
+
+        return "gestion-usuarios";
     }
-
-    model.addAttribute("documentoIdentidad", documentoIdentidad);
-    System.out.println("Ususario: " + usuarios.getContent().toString());
-    model.addAttribute("usuarios", usuarios); // ← ahora es un Page
-    return "gestion-usuarios";
-}
 
 }

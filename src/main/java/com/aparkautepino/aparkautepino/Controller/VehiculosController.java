@@ -106,7 +106,8 @@ public class VehiculosController {
             return "redirect:/crearUsuario";
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("tipoModal", "notificacion");
-            redirectAttributes.addFlashAttribute("mensaje", e.getMessage());
+            redirectAttributes.addFlashAttribute("mensaje", "Error al registrar el vehiculo");
+            System.out.println(e.getMessage());
             return "redirect:/crear-vehiculos";
         }
     }
@@ -117,27 +118,34 @@ public class VehiculosController {
             @RequestParam(defaultValue = "0") int pagina,
             Model model) {
 
-        Page<Vehiculo> vehiculos;
+        try {
+            Page<Vehiculo> vehiculos;
 
-        if (parametro == null || parametro.isBlank()) {
+            if (parametro == null || parametro.isBlank()) {
 
-            vehiculos = Page.empty(PageRequest.of(pagina, 10));
-        } else {
-            List<Vehiculo> encontrados = busquedaService.buscar(parametro);
-
-            if (encontrados != null || !encontrados.isEmpty()) {
-                vehiculos = new PageImpl<>(encontrados);
+                vehiculos = Page.empty(PageRequest.of(pagina, 10));
             } else {
-                model.addAttribute("tipoModal", "notificacion");
-                model.addAttribute("mensaje", "No se encontraron vehiculos");
-                vehiculos = Page.empty();
+                List<Vehiculo> encontrados = busquedaService.buscar(parametro);
+
+                if (encontrados != null || !encontrados.isEmpty()) {
+                    vehiculos = new PageImpl<>(encontrados);
+                } else {
+                    model.addAttribute("tipoModal", "notificacion");
+                    model.addAttribute("mensaje", "No se encontraron vehiculos");
+                    vehiculos = Page.empty();
+                }
             }
+
+            model.addAttribute("parametro", parametro);
+            model.addAttribute("vehiculos", vehiculos); // ← ahora es un Page
+
+        } catch (Exception e) {
+                                model.addAttribute("tipoModal", "notificacion");
+                    model.addAttribute("mensaje", "Error inesperado al filtrar");
+                    System.out.println(e.getMessage());
         }
 
-        model.addAttribute("parametro", parametro);
-        model.addAttribute("vehiculos", vehiculos); // ← ahora es un Page
-
-        return  "gestion-vehiculos";
+        return "gestion-vehiculos";
     }
 
 }
