@@ -43,14 +43,18 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/login", "/css/**", "/js/**", "/images/**", "/**/*.css", "/**/*.js",
                                 "/**/*.png", "/**/*.jpg", "/reset-password", "/reset-password-error",
-                                "/solicitudes-usuarios")
+                                "/solicitudes-usuarios", "/403", "/error", "/error/**")
                         .permitAll()
-                        .requestMatchers("/inicio", "/espacios", "ingreso-vehiculo", "salida-vehiculo").hasAnyRole("ADMIN", "SEGURIDAD")
-                        .requestMatchers("/gestion-usuarios, /historial", "/crearUsuario", "/gestion-vehiculos",
-                                "/crear-vehiculos", "/listar-solicitudes", "/crear-abonado", "/crear-usuario", "/crear-vehiculos" )
+                        .requestMatchers("/inicio", "/espacios", "/ingreso-vehiculo", "/salida-vehiculo")
+                        .hasAnyRole("ADMIN", "SEGURIDAD")
+                        .requestMatchers("/gestion-usuarios", "/historial", "/crearUsuario", "/gestion-vehiculos",
+                                "/crear-vehiculos", "/listar-solicitudes", "/crear-abonado", "/crear-usuario", "/gestion-abonados")
                         .hasAnyRole("ADMIN")
                         .requestMatchers("/").hasAnyRole("ADMIN", "SEGURIDAD")
                         .anyRequest().authenticated())
+                .exceptionHandling(exceptions -> exceptions
+                        // Usuario autenticado pero sin permisos → redirigir a página 403 personalizada
+                        .accessDeniedPage("/403"))
 
                 // Login form
                 .formLogin(form -> form

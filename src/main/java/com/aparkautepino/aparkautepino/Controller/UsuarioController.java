@@ -49,10 +49,17 @@ public class UsuarioController {
     // Mostrar ventana login
     @GetMapping("/login")
     public String login() {
-         
+
         return "login";
     }
-    
+
+    @Controller
+    public class ErrorController {
+        @GetMapping("/403")
+        public String accessDenied() {
+            return "403"; 
+        }
+    }
 
     @GetMapping("/crearUsuario")
     public String mostrarCrearUsuario(Model model) {
