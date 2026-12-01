@@ -108,7 +108,10 @@
                         <h6 class="card-subtitle fs-1 fw-bold text-dark mb-2" th:text="${disponiblesVehiculosLigeros}">50</h6>
                         <p class="card-text fs-6 text-muted mb-3" th:text="'Capacidad total: ' + ${capacidadVehiculosLigeros}">Capacidad total: 50</p>
                         <div class="progress" style="height: 6px;">
-                            <div class="progress-bar bg-success" role="progressbar" style="width: 100%;" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"></div>
+                            <div class="progress-bar bg-success" role="progressbar" th:style="'width:' + (${disponiblesVehiculosLigeros * 100.0 / capacidadVehiculosLigeros}) + '%'"
+         th:attr="aria-valuenow=${disponiblesVehiculosLigeros * 100.0 / capacidadVehiculosLigeros}"
+         aria-valuemin="0"
+         aria-valuemax="100"></div>
                         </div>
                     </div>
                 </div>
@@ -128,7 +131,10 @@
                             th:text="'Porcentaje de ocupación: ' + ${(ocupadosVehiculosLigeros * 100) / capacidadVehiculosLigeros} + '%'">
                         </p>
                         <div class="progress" style="height: 6px;">
-                            <div class="progress-bar bg-danger" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                            <div class="progress-bar bg-danger" role="progressbar" th:style="'width:' + (${ocupadosVehiculosLigeros * 100.0 / capacidadVehiculosLigeros}) + '%'"
+         th:attr="aria-valuenow=${ocupadosVehiculosLigeros * 100.0 / capacidadVehiculosLigeros}"
+         aria-valuemin="0"
+         aria-valuemax="100"></div>
                         </div>
                     </div>
                 </div>
